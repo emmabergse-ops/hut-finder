@@ -1,1 +1,21 @@
-# hut-finder
+# Hut finder
+
+Lista och karta över Schweiziska alpklubbens (SAC) hyttor. Inofficiell, inte knuten till SAC.
+
+## Kom igång
+
+1. **Supabase:** skapa ett projekt. Öppna SQL Editor, klistra in `supabase/schema.sql` och kör.
+2. **config.js:** fyll i projektets URL och *publishable key* (Supabase: Settings > API Keys).
+3. **GitHub-hemligheter:** Settings > Secrets and variables > Actions > New repository secret. Skapa två:
+   - `SUPABASE_URL`: samma URL som ovan
+   - `SUPABASE_SECRET_KEY`: projektets *secret key*. Den ska bara ligga här, aldrig i koden.
+4. **Fyll databasen:** Actions > Hämta hyttor > Run workflow. Därefter körs den måndag och torsdag.
+5. **Publicera:** Settings > Pages > Deploy from a branch > `main` / root. Dela länken som visas.
+
+GitHub pausar schemalagda körningar i publika repon efter 60 dagar utan aktivitet. Slå då på den igen under Actions.
+
+## Data
+
+Hyttorna kommer från [OpenStreetMap](https://www.openstreetmap.org/copyright) (licens ODbL, källan måste anges).
+Inget kopieras från sac-cas.ch, vars villkor kräver skriftligt tillstånd för återpublicering.
+Saknas eller stämmer något inte: rätta i OpenStreetMap, så följer det med vid nästa körning.

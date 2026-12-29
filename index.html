@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hut finder: SAC-hyttor i Schweiz</title>
+<meta name="description" content="Sök bland Schweiziska alpklubbens hyttor, i lista och på karta.">
+<meta name="theme-color" content="#17363d">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="list">
+<header>
+  <h1>Hut finder</h1>
+  <p id="status" role="status">Hämtar hyttor…</p>
+  <form id="filters">
+    <label class="wide">Sök<input id="q" type="search" placeholder="Hytt eller region" autocomplete="off"></label>
+    <label>Höjd
+      <select id="alt">
+        <option value="">Alla höjder</option>
+        <option value="0-2000">Under 2 000 m</option>
+        <option value="2000-2500">2 000–2 500 m</option>
+        <option value="2500-3000">2 500–3 000 m</option>
+        <option value="3000-9999">Över 3 000 m</option>
+      </select></label>
+    <label>Sortera
+      <select id="sort">
+        <option value="name">Namn</option>
+        <option value="high">Högst först</option>
+        <option value="low">Lägst först</option>
+        <option value="near">Närmast mig</option>
+      </select></label>
+    <label class="check"><input id="fav" type="checkbox">Bara sparade</label>
+    <label class="check"><input id="all" type="checkbox">Även hyttor utanför SAC</label>
+  </form>
+  <button id="toggle" type="button">Visa karta</button>
+</header>
+<main>
+  <ul id="list"></ul>
+  <div id="map" aria-label="Karta över hyttorna"></div>
+</main>
+<footer>Inofficiell app, inte knuten till SAC. Hyttdata © <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps bidragsgivare</a> (ODbL). Kontrollera öppettider och platser med hytten innan du går.</footer>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
