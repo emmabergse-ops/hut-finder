@@ -19,3 +19,8 @@ GitHub pausar schemalagda körningar i publika repon efter 60 dagar utan aktivit
 Hyttorna kommer från [OpenStreetMap](https://www.openstreetmap.org/copyright) (licens ODbL, källan måste anges).
 Inget kopieras från sac-cas.ch, vars villkor kräver skriftligt tillstånd för återpublicering.
 Saknas eller stämmer något inte: rätta i OpenStreetMap, så följer det med vid nästa körning.
+
+## Lediga platser
+
+När man väljer datum frågar appen [Wodores öppna API](https://wodore.github.io/wodore-backend/api/), som läser av hut-reservation.org.
+Uppgifterna kan vara fördröjda, och tjänsten är ett fristående projekt som kan ändras. Hyttor som inte bokas via hut-reservation.org saknar uppgifter.

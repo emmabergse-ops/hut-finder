@@ -14,6 +14,14 @@
   <h1>Hut finder</h1>
   <p id="status" role="status">Hämtar hyttor…</p>
   <form id="filters">
+    <div class="row">
+      <label>Incheckning<input id="from" type="date"></label>
+      <label>Utcheckning<input id="to" type="date"></label>
+      <label class="few">Personer<input id="ppl" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
+      <label class="check"><input id="free" type="checkbox" checked disabled>Bara med plats</label>
+      <button id="clear" type="button" hidden>Rensa datum</button>
+    </div>
+    <div class="row">
     <label class="wide">Sök<input id="q" type="search" placeholder="Hytt eller region" autocomplete="off"></label>
     <label>Höjd
       <select id="alt">
@@ -32,14 +40,16 @@
       </select></label>
     <label class="check"><input id="fav" type="checkbox">Bara sparade</label>
     <label class="check"><input id="all" type="checkbox">Även hyttor utanför SAC</label>
+    </div>
   </form>
+  <p id="note" role="status" hidden></p>
   <button id="toggle" type="button">Visa karta</button>
 </header>
 <main>
   <ul id="list"></ul>
   <div id="map" aria-label="Karta över hyttorna"></div>
 </main>
-<footer>Inofficiell app, inte knuten till SAC. Hyttdata © <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps bidragsgivare</a> (ODbL). Kontrollera öppettider och platser med hytten innan du går.</footer>
+<footer>Inofficiell app, inte knuten till SAC. Hyttdata © <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps bidragsgivare</a> (ODbL). Lediga platser via <a href="https://wodore.github.io/wodore-backend/">Wodore</a> från hut-reservation.org, kan vara fördröjda. Boka alltid innan du går.</footer>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
