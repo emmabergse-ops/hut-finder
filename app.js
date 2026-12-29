@@ -38,7 +38,6 @@ async function load() {
 }
 
 // ---- Lediga platser ----
-const API = 'https://hub.wodore.com/v1/huts/availability';
 const MAX_NIGHTS = 14;
 let stay = null;            // { nights: ['2027-07-10', …], byHut: Map(hut.id -> feature.properties) }
 let ask = 0;
@@ -114,7 +113,7 @@ async function checkDates(changed) {
   render();
   say('Söker lediga platser…');
   try {
-    const url = `${API}/${from}.geojson?days=${nights.length}&lang=en`;
+    const url = `${cfg.url.replace(/\/+$/, '')}/functions/v1/availability?from=${from}&days=${nights.length}`;
     if (!cache.has(url)) {
       const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
       if (!res.ok) throw new Error(res.status);

@@ -22,5 +22,8 @@ Saknas eller stämmer något inte: rätta i OpenStreetMap, så följer det med v
 
 ## Lediga platser
 
-När man väljer datum frågar appen [Wodores öppna API](https://wodore.github.io/wodore-backend/api/), som läser av hut-reservation.org.
+När man väljer datum frågar appen Supabase-funktionen `availability`, som i sin tur hämtar från [Wodores öppna API](https://wodore.github.io/wodore-backend/api/), som läser av hut-reservation.org.
 Uppgifterna kan vara fördröjda, och tjänsten är ett fristående projekt som kan ändras. Hyttor som inte bokas via hut-reservation.org saknar uppgifter.
+
+Så lägger du upp funktionen: Supabase > Edge Functions > Deploy a new function > Via Editor. Döp den till `availability`,
+klistra in `supabase/functions/availability/index.ts` och stäng av *Verify JWT* i funktionens inställningar.
