@@ -168,25 +168,10 @@ function links(h) {
     h.email ? a('Mejla', `mailto:${h.email.split(';')[0].trim()}`) : null);
 }
 
-// ---- Turer i närheten (Camptocamp, CC BY-SA 3.0) ----
+// ---- Skidturer i närheten (Camptocamp, CC BY-SA 3.0) ----
 const TOUR_KM = 5;
-const KINDS = [
-  // [aktivitet, namn, grupp]
-  ['hiking', 'Vandring', 'Vandring'],
-  ['snow_ice_mixed', 'Alpin tur, snö och is', 'Alpint'],
-  ['mountain_climbing', 'Alpin klättring', 'Alpint'],
-  ['skitouring', 'Skidtur', 'Skidtur'],
-  ['snowshoeing', 'Snöskotur', 'Snösko'],
-  ['via_ferrata', 'Via ferrata', 'Via ferrata'],
-  ['rock_climbing', 'Klippklättring', 'Klättring'],
-  ['ice_climbing', 'Isklättring', 'Klättring'],
-];
 const WORDS = {
-  T1: 'lätt vandring', T2: 'bergsvandring', T3: 'krävande bergsvandring',
-  T4: 'alpin vandring', T5: 'krävande alpin vandring', T6: 'svår alpin vandring',
   F: 'lätt', PD: 'måttligt svår', AD: 'ganska svår', D: 'svår', TD: 'mycket svår', ED: 'extremt svår',
-  K1: 'lätt', K2: 'måttlig', K3: 'ganska svår', K4: 'svår', K5: 'mycket svår', K6: 'extremt svår',
-  R1: 'lätt', R2: 'måttlig', R3: 'krävande', R4: 'svår', R5: 'mycket svår',
   1: 'lätt', 2: 'måttlig', 3: 'krävande', 4: 'mycket brant', 5: 'extremt brant',
 };
 const tours = new Map();      // hytt-id -> löfte om turer
@@ -197,25 +182,21 @@ async function findTours(h) {
   const res = await fetch(`tours/${h.id.replace('/', '-')}.json`, { signal: AbortSignal.timeout(20000) });
   if (res.status === 404) return [];
   if (!res.ok) throw new Error(res.status);
-  return (await res.json()).map((t) => {
-    const kinds = KINDS.filter(([a]) => t.acts[a]);
+  return (await res.json()).filter((t) => t.acts.skitouring).map((t) => {
+    const g = t.acts.skitouring;
     return {
       ...t,
       url: `https://www.camptocamp.org/routes/${t.id}/${t.lang}`,
-      groups: new Set(kinds.map((k) => k[2])),
-      grades: kinds.map(([a, label]) => {
-        const g = t.acts[a];
-        const word = g[0] && (WORDS[g[0]] ?? WORDS[g[0].replace(/[+-]+$/, '')] ?? WORDS[g[0].split('.')[0]]);
-        return { label, grade: g.join(' / ') || 'ej graderad', word: /^(rock|ice)_/.test(a) || /^\d+[a-c]/.test(g[0] ?? '') ? null : word };
-      }),
+      grade: g.join(' / ') || 'Ej graderad',
+      word: g[0] && (WORDS[g[0].replace(/[+-]+$/, '')] ?? WORDS[g[0].split('.')[0]]),
     };
   });
 }
 
 function tourList(list) {
   const box = el('div');
-  const groups = ['Alla', 'Glaciär', ...new Set(KINDS.map((k) => k[2]))];
-  const inGroup = (t, g) => g === 'Alla' || (g === 'Glaciär' ? t.glacier : t.groups.has(g));
+  const groups = ['Alla', 'Glaciär'];
+  const inGroup = (t, g) => g === 'Alla' || t.glacier;
   const draw = (g, all) => {
     const hits = list.filter((t) => inGroup(t, g));
     const shown = all ? hits : hits.slice(0, 8);
@@ -230,16 +211,17 @@ function tourList(list) {
       el('ul', { className: 'tours' }, ...shown.map((t) => el('li', {},
         el('a', { href: t.url, target: '_blank', rel: 'noopener', textContent: t.name }),
         t.glacier ? el('span', { className: 'ice', textContent: 'Glaciär' }) : null,
-        ...t.grades.map((x) => el('p', {}, el('strong', { textContent: x.grade }), ` ${[x.label, x.word].filter(Boolean).join(', ')}`)),
+        el('p', {}, el('strong', { textContent: t.grade }), t.word ? ` ${t.word}` : ''),
         el('p', { className: 'meta', textContent: [
           t.top && `Högsta punkt ${num(t.top)} m`, t.up && `${num(t.up)} höjdmeter upp`,
           `${t.dist.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} km bort`,
         ].filter(Boolean).join(' · ') })))),
       shown.length < hits.length ? el('button', { className: 'more', type: 'button', textContent: `Visa alla ${hits.length}`, onclick: () => draw(g, true) }) : '',
-      el('p', { className: 'meta' }, 'Turer från ',
+      el('p', { className: 'meta' }, 'Skidturer från ',
         el('a', { href: 'https://www.camptocamp.org', target: '_blank', rel: 'noopener', textContent: 'Camptocamp' }), ' (',
         el('a', { href: 'https://creativecommons.org/licenses/by-sa/3.0/', target: '_blank', rel: 'noopener', textContent: 'CC BY-SA 3.0' }),
-        '), skrivna av användare. En tur utan märket Glaciär kan ändå gå över glaciär. Läs hela beskrivningen och kolla aktuella förhållanden.'));
+        '), skrivna av användare. En tur utan märket Glaciär kan ändå gå över glaciär. Läs hela beskrivningen och kolla ',
+        el('a', { href: 'https://www.slf.ch', target: '_blank', rel: 'noopener', textContent: 'lavinprognosen' }), ' före varje tur.'));
   };
   draw('Alla', false);
   return box;
@@ -247,17 +229,17 @@ function tourList(list) {
 
 function tourPanel(h) {
   const body = el('div', { className: 'tourbody' });
-  const panel = el('details', { className: 'near' }, el('summary', { textContent: 'Turer i närheten' }), body);
+  const panel = el('details', { className: 'near' }, el('summary', { textContent: 'Skidturer i närheten' }), body);
   const fill = async () => {
-    body.replaceChildren(el('p', { className: 'meta', textContent: 'Hämtar turer…' }));
+    body.replaceChildren(el('p', { className: 'meta', textContent: 'Hämtar skidturer…' }));
     try {
       if (!tours.has(h.id)) tours.set(h.id, findTours(h));
       const list = await tours.get(h.id);
       body.replaceChildren(list.length ? tourList(list)
-        : el('p', { className: 'meta', textContent: `Inga turer registrerade inom ${TOUR_KM} km.` }));
+        : el('p', { className: 'meta', textContent: `Inga skidturer registrerade inom ${TOUR_KM} km.` }));
     } catch {
       tours.delete(h.id);
-      body.replaceChildren(el('p', { className: 'meta', textContent: 'Turerna kunde inte hämtas. ' }),
+      body.replaceChildren(el('p', { className: 'meta', textContent: 'Skidturerna kunde inte hämtas. ' }),
         el('button', { className: 'more', type: 'button', textContent: 'Försök igen', onclick: fill }));
     }
   };

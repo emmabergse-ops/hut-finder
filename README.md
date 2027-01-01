@@ -28,7 +28,7 @@ Uppgifterna kan vara fördröjda, och tjänsten är ett fristående projekt som 
 Så lägger du upp funktionen: Supabase > Edge Functions > Deploy a new function > Via Editor. Döp den till `availability`,
 klistra in `supabase/functions/availability/index.ts` och stäng av *Verify JWT* i funktionens inställningar.
 
-## Turer i närheten
+## Skidturer i närheten
 
-Varje hytt har en utfällbar lista med turer inom 5 km, hämtad från [Camptocamps](https://www.camptocamp.org) API av arbetsflödet *Hämta turer* två gånger i månaden och sparad i mappen `tours/`.
+Varje hytt har en utfällbar lista med skidturer inom 5 km, hämtad från [Camptocamps](https://www.camptocamp.org) API av arbetsflödet *Hämta turer* två gånger i månaden och sparad i mappen `tours/`.
 Innehållet är skrivet av användare och har licensen CC BY-SA 3.0. Märket "Glaciär" visas när turen anger att glaciärutrustning behövs.

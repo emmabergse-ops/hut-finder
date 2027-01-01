@@ -1,4 +1,4 @@
-// Hämtar turer från Camptocamp och sparar en liten fil per hytt i mappen tours/.
+// Hämtar skidturer från Camptocamp och sparar en liten fil per hytt i mappen tours/.
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { setTimeout as wait } from 'node:timers/promises';
 
@@ -6,16 +6,7 @@ const API = process.env.C2C_URL || 'https://api.camptocamp.org/routes';
 const PAUSE = Number(process.env.PAUSE_MS ?? 250); // var snäll mot Camptocamps server
 const KM = 5;
 const CELL = 0.2; // grader
-const FIELDS = {
-  hiking: ['hiking_rating'],
-  snow_ice_mixed: ['global_rating'],
-  mountain_climbing: ['global_rating', 'rock_free_rating'],
-  skitouring: ['ski_rating', 'labande_global_rating'],
-  snowshoeing: ['snowshoe_rating'],
-  via_ferrata: ['via_ferrata_rating'],
-  rock_climbing: ['rock_free_rating'],
-  ice_climbing: ['ice_rating'],
-};
+const FIELDS = { skitouring: ['ski_rating', 'labande_global_rating'] }; // bara skidturer
 const rad = Math.PI / 180, R = 6378137;
 const toX = (lon) => lon * rad * R;
 const toY = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * rad / 2)) * R;
@@ -73,7 +64,7 @@ for (const cell of cells) {
   const [i, j] = cell.split(',').map(Number);
   const box = [toX(i * CELL), toY(j * CELL), toX((i + 1) * CELL), toY((j + 1) * CELL)];
   for (const d of await routes(box, `act=${Object.keys(FIELDS).join(',')}`)) docs.set(d.document_id, d);
-  for (const d of await routes(box, 'glac=glacier_safety_gear,glacier_crampons')) icy.add(d.document_id);
+  for (const d of await routes(box, 'act=skitouring&glac=glacier_safety_gear,glacier_crampons')) icy.add(d.document_id);
 }
 const all = [...docs.values()].flatMap((d) => {
   const at = JSON.parse(d.geometry?.geom ?? 'null')?.coordinates;
@@ -91,7 +82,7 @@ const all = [...docs.values()].flatMap((d) => {
     },
   }];
 });
-console.log(`${all.length} turer, ${icy.size} med glaciärutrustning, ${calls} anrop.`);
+console.log(`${all.length} skidturer, ${icy.size} med glaciärutrustning, ${calls} anrop.`);
 const min = Number(process.env.MIN_TOURS ?? 1000);
 if (all.length < min || !icy.size) throw new Error('För få turer. De gamla filerna är orörda.');
 
@@ -104,4 +95,4 @@ for (const h of huts) {
   if (near.length) some++;
   await writeFile(`tours/${h.id.replace('/', '-')}.json`, JSON.stringify(near));
 }
-console.log(`${some} av ${huts.length} hyttor har turer inom ${KM} km.`);
+console.log(`${some} av ${huts.length} hyttor har skidturer inom ${KM} km.`);
