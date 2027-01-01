@@ -33,6 +33,18 @@ main{display:grid;grid-template-columns:minmax(360px,460px) 1fr;min-height:0}
 .links a{color:#0b5c74;padding:6px 0}
 .star{border:0;background:none;font-size:1.5rem;width:44px;height:44px;color:var(--soft);cursor:pointer}
 .star[aria-pressed=true]{color:#a97800}
+.near{grid-column:1/-1;margin:6px 10px 0 0}
+.near summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:.95rem;color:#0b5c74}
+.tourbody{padding:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.chips button,.more{font:inherit;font-size:.88rem;min-height:36px;padding:0 12px;border:1px solid #9db0b4;border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tours{list-style:none;margin:0;padding:0}
+.tours li{padding:10px 0;border-top:1px solid var(--line)}
+.tours a{color:#0b5c74;font-weight:600;overflow-wrap:anywhere}
+.tours p{margin:2px 0 0;font-size:.92rem}
+.ice{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#cfe8f5;color:#0c4560;font-size:.82rem;font-weight:600}
+.more{margin:4px 0 10px}
 .empty{padding:32px 20px;color:var(--soft)}
 footer{font-size:.8rem;color:var(--soft);padding:8px 20px;border-top:1px solid var(--line)}
 footer a{color:inherit}
