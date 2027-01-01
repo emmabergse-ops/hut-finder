@@ -169,17 +169,17 @@ function links(h) {
 }
 
 // ---- Turer i närheten (Camptocamp, CC BY-SA 3.0) ----
-const C2C = 'https://api.camptocamp.org/routes';
 const TOUR_KM = 5;
 const KINDS = [
-  // [aktivitet, namn, grupp, graderingsfält]
-  ['hiking', 'Vandring', 'Vandring', ['hiking_rating']],
-  ['snow_ice_mixed', 'Alpin tur, snö och is', 'Alpint', ['global_rating']],
-  ['mountain_climbing', 'Alpin klättring', 'Alpint', ['global_rating', 'rock_free_rating']],
-  ['skitouring', 'Skidtur', 'Skidtur', ['ski_rating', 'labande_global_rating']],
-  ['snowshoeing', 'Snöskotur', 'Snösko', ['snowshoe_rating']],
-  ['via_ferrata', 'Via ferrata', 'Via ferrata', ['via_ferrata_rating']],
-  ['rock_climbing', 'Klippklättring', 'Klättring', ['rock_free_rating']],
+  // [aktivitet, namn, grupp]
+  ['hiking', 'Vandring', 'Vandring'],
+  ['snow_ice_mixed', 'Alpin tur, snö och is', 'Alpint'],
+  ['mountain_climbing', 'Alpin klättring', 'Alpint'],
+  ['skitouring', 'Skidtur', 'Skidtur'],
+  ['snowshoeing', 'Snöskotur', 'Snösko'],
+  ['via_ferrata', 'Via ferrata', 'Via ferrata'],
+  ['rock_climbing', 'Klippklättring', 'Klättring'],
+  ['ice_climbing', 'Isklättring', 'Klättring'],
 ];
 const WORDS = {
   T1: 'lätt vandring', T2: 'bergsvandring', T3: 'krävande bergsvandring',
@@ -192,50 +192,24 @@ const WORDS = {
 const tours = new Map();      // hytt-id -> löfte om turer
 const openTours = new Set();  // hytter med listan utfälld
 
-async function c2c(box, filter) {
-  const out = [];
-  for (;;) { // högst 100 åt gången, och högst 300 totalt
-    const res = await fetch(`${C2C}?bbox=${box}&${filter}&limit=100&offset=${out.length}&pl=en`, { signal: AbortSignal.timeout(20000) });
-    if (!res.ok) throw new Error(res.status);
-    const { documents, total } = await res.json();
-    out.push(...documents);
-    if (!documents.length || out.length >= Math.min(total, 300)) return out;
-  }
-}
-
+// Filerna i tours/ görs av GitHub (scripts/import-tours.mjs).
 async function findTours(h) {
-  const r = Math.PI / 180, R = 6378137;
-  const x = h.lon * r * R, y = Math.log(Math.tan(Math.PI / 4 + h.lat * r / 2)) * R;
-  const half = TOUR_KM * 1000 / Math.cos(h.lat * r);
-  const box = [x - half, y - half, x + half, y + half].map(Math.round).join(',');
-  const acts = KINDS.map(([a]) => a).filter((a) => a !== 'rock_climbing').join(',');
-  const [main, climbs, ice] = await Promise.all([
-    c2c(box, `act=${acts}`),
-    c2c(box, 'act=rock_climbing'),
-    c2c(box, 'glac=glacier_safety_gear,glacier_crampons'),
-  ]);
-  const icy = new Set(ice.map((d) => d.document_id));
-  const all = new Map([...main, ...climbs].map((d) => [d.document_id, d]));
-  return [...all.values()].flatMap((d) => {
-    const at = JSON.parse(d.geometry?.geom ?? 'null')?.coordinates;
-    const t = d.locales?.[0];
-    if (!at || !t) return [];
-    const dist = metres(h, [at[0] / R / r, (2 * Math.atan(Math.exp(at[1] / R)) - Math.PI / 2) / r]) / 1000;
-    if (dist > TOUR_KM) return [];
-    const kinds = KINDS.filter(([a]) => d.activities.includes(a));
-    return [{
-      dist, glacier: icy.has(d.document_id),
-      name: [t.title_prefix, t.title].filter(Boolean).join(': '),
-      url: `https://www.camptocamp.org/routes/${d.document_id}/${t.lang}`,
-      top: d.elevation_max, up: d.height_diff_up,
+  const res = await fetch(`tours/${h.id.replace('/', '-')}.json`, { signal: AbortSignal.timeout(20000) });
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(res.status);
+  return (await res.json()).map((t) => {
+    const kinds = KINDS.filter(([a]) => t.acts[a]);
+    return {
+      ...t,
+      url: `https://www.camptocamp.org/routes/${t.id}/${t.lang}`,
       groups: new Set(kinds.map((k) => k[2])),
-      grades: kinds.map(([, label, , fields]) => {
-        const g = fields.map((f) => d[f]).filter(Boolean);
+      grades: kinds.map(([a, label]) => {
+        const g = t.acts[a];
         const word = g[0] && (WORDS[g[0]] ?? WORDS[g[0].replace(/[+-]+$/, '')] ?? WORDS[g[0].split('.')[0]]);
-        return { label, grade: g.join(' / ') || 'ej graderad', word: /^\d+[a-c]/.test(g[0] ?? '') ? null : word };
+        return { label, grade: g.join(' / ') || 'ej graderad', word: /^(rock|ice)_/.test(a) || /^\d+[a-c]/.test(g[0] ?? '') ? null : word };
       }),
-    }];
-  }).sort((a, b) => a.dist - b.dist);
+    };
+  });
 }
 
 function tourList(list) {
